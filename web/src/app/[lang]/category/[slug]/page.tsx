@@ -6,7 +6,7 @@ import { getCategoryBySlug, getCategories, getCategoryProductCounts, getSlugRedi
 import { Listing, type RawParams } from "@/components/storefront/listing";
 import { pageMetadata, listingSeo } from "@/lib/seo";
 import { defaultCategoryDescription, defaultCategoryTitle } from "@/lib/seo-defaults";
-import { breadcrumbLd } from "@/lib/jsonld";
+import { breadcrumbLd, ldJson } from "@/lib/jsonld";
 import { publicUrl } from "@/lib/format";
 
 export const revalidate = 60;
@@ -37,6 +37,6 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const crumbs = [{ name: dict.common.home, path: `/${lang}` }, { name: dict.nav.products, path: `/${lang}/products` }, ...(parent ? [{ name: loc(parent, "name", lang), path: `/${lang}/category/${parent.slug}` }] : []), { name: loc(category, "name", lang), path: `/${lang}/category/${slug}` }];
   return (<>
     <Listing lang={lang} dict={dict} category={category} sp={await searchParams} basePath={`/${lang}/category/${slug}`} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(crumbs)) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd(crumbs)) }} />
   </>);
 }

@@ -135,6 +135,9 @@ Run, in order, `supabase/migrations/0022_facets.sql`, `0023_rfq_attachments.sql`
 
 Files on quotation requests need `SUPABASE_SERVICE_ROLE_KEY` set on the server (Hostinger: environment variables). Without it, the RFQ is still sent, but the files are not attached and the customer is told so.
 
+## Step 8l — Security hardening (Dec 2026)
+Run `supabase/migrations/0027_security_hardening.sql` (contents) and redeploy. It only replaces one function (the public quotation link now returns only customer-facing fields). Details: `docs/nextjs/12-SECURITY-AUDIT.md`.
+
 ## Hosting on Hostinger with its Supabase connection
 Hostinger's "Connect from your Web App" provides `SUPABASE_URL` and `SUPABASE_API_KEY`. The app accepts these as well as its own names (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). The rules are in `web/supabase-env.cjs`:
 - `SUPABASE_API_KEY` is passed to the browser only if it is the **public** key (anon / `sb_publishable_…`).

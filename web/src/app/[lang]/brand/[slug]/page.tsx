@@ -5,7 +5,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getBrandBySlug } from "@/lib/queries/catalog";
 import { Listing, type RawParams } from "@/components/storefront/listing";
 import { pageMetadata, listingSeo } from "@/lib/seo";
-import { breadcrumbLd } from "@/lib/jsonld";
+import { breadcrumbLd, ldJson } from "@/lib/jsonld";
 import { publicUrl } from "@/lib/format";
 
 export const revalidate = 60;
@@ -32,6 +32,6 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
   const crumbs = [{ name: dict.common.home, path: `/${lang}` }, { name: dict.nav.products, path: `/${lang}/products` }, { name: (lang === "ar" && brand.name_ar) || brand.name, path: `/${lang}/brand/${slug}` }];
   return (<>
     <Listing lang={lang} dict={dict} brand={brand} sp={await searchParams} basePath={`/${lang}/brand/${slug}`} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(crumbs)) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd(crumbs)) }} />
   </>);
 }

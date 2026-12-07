@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { LOCALES, DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { canonicalRedirect } from "@/lib/canonical-host";
+import { cookieOptions } from "@/lib/supabase/cookie-options";
 
 const PUBLIC_FILE = /\.(.*)$/;
 
@@ -60,6 +61,7 @@ export async function proxy(request: NextRequest) {
   if (!needsSession) return response;
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    cookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet) {

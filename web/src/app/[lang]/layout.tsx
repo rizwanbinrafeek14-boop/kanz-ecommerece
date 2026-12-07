@@ -13,7 +13,7 @@ import { ContactFloat } from "@/components/storefront/whatsapp-float";
 import { getContact } from "@/lib/queries/contact";
 import { publicUrl } from "@/lib/format";
 import { abs, siteUrl } from "@/lib/seo";
-import { localBusinessLd } from "@/lib/jsonld";
+import { localBusinessLd, ldJson } from "@/lib/jsonld";
 import { Toaster } from "@/components/ui/sonner";
 
 export const revalidate = 60;
@@ -61,7 +61,7 @@ export default async function RootLayout({ children, params }: { children: React
           <WebMcpTools lang={lang} />
           <Toaster />
         </CartProvider>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(orgJsonLd) }} />
       </body>
     </html>
   );
