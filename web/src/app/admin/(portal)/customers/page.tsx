@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { filterTerm } from "@/lib/postgrest";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/admin/ui";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,7 @@ const PAGE = 30;
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const sp = await searchParams; const page = Math.max(1, Number(sp.page) || 1); const sb = await createClient();
   let q = sb.from("profiles").select("id, full_name, company_name, phone, vat_number, created_at, is_active", { count: "exact" }).eq("role", "customer");
-  if (sp.q) { const t = sp.q.replace(/[%,()*\\]/g, " ").trim().slice(0, 80); if (t) q = q.or(`full_name.ilike.%${t}%,company_name.ilike.%${t}%,phone.ilike.%${t}%`); }
+  if (sp.q) { const t = filterTerm(sp.q); if (t) q = q.or(`full_name.ilike.%${t}%,company_name.ilike.%${t}%,phone.ilike.%${t}%`); }
   const { data, count } = await q.order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
   const ids = (data ?? []).map((c) => c.id);
   const { data: ords } = ids.length ? await sb.from("orders").select("user_id, grand_total, status").in("user_id", ids).not("status", "in", "(cancelled,refunded)") : { data: [] };

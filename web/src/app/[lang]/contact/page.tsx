@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Phone, Mail, MapPin, MessageCircle, Clock, Navigation } from "lucide-react";
-import { breadcrumbLd } from "@/lib/jsonld";
+import { breadcrumbLd, ldJson } from "@/lib/jsonld";
 import { TrackedLink } from "@/components/storefront/tracked-link";
 import { getContact, whatsappNumber } from "@/lib/queries/contact";
 import { isLocale } from "@/lib/i18n/config";
@@ -48,7 +48,7 @@ export default async function ContactPage({ params }: { params: Promise<{ lang: 
         {wa && <Button asChild className="bg-[#0f7a40] text-white hover:bg-[#0b6b38]"><TrackedLink event="whatsapp_click" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="size-4" aria-hidden="true" />{dict.nav.whatsapp}</TrackedLink></Button>}
         <Button asChild variant="dark"><Link href={`/${lang}/rfq`}>{dict.nav.rfq}</Link></Button>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd(crumbs)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd(crumbs)) }} />
     </div>
   );
 }

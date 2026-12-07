@@ -8,7 +8,7 @@ import { getProductBySlug, getSlugRedirect, getFamilyBySlug } from "@/lib/querie
 import { FamilyPage, familyMetadata } from "./family";
 import { pageMetadata, abs } from "@/lib/seo";
 import { defaultProductDescription, defaultProductTitle, type SeoProductInput } from "@/lib/seo-defaults";
-import { breadcrumbLd, productLd } from "@/lib/jsonld";
+import { breadcrumbLd, productLd, ldJson } from "@/lib/jsonld";
 import { TrackedLink } from "@/components/storefront/tracked-link";
 import { getSettings, s, vatRateOf } from "@/lib/settings";
 import { publicUrl } from "@/lib/format";
@@ -252,7 +252,7 @@ export default async function ProductPage({ params }: { params: Promise<{ lang: 
       {d.related.length > 0 && <section className="mt-14"><h2 className="mb-5 border-s-4 border-primary ps-3 text-xl font-bold">{dict.product.related}</h2><ProductGrid products={d.related} lang={lang} dict={dict} /></section>}
 
       <ProductViewTracker productId={p.id} recent={{ slug: p.slug, name_en: p.name_en, name_ar: p.name_ar, image: thumbOf(d.images[0]) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd(crumbs)]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([jsonLd, breadcrumbLd(crumbs)]) }} />
     </div>
     </ProductDataProvider>
   );

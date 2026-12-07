@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { filterTerm } from "@/lib/postgrest";
 import { createClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/ui";
@@ -17,7 +18,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const sb = await createClient();
   const { data: cats } = await sb.from("categories").select("id, slug, name_en, parent_id, sort_order").order("sort_order");
   let q = sb.from("products").select("id, name_en, sku, slug, status, base_price, is_quote_only, category_id, updated_at, image_status, placeholder_kind, product_images(storage_path, thumb_path, is_primary, needs_hires, source, option_match), product_variants(id)", { count: "exact" });
-  if (sp.q) { const t = sp.q.replace(/[%,()*\\]/g, " ").trim().slice(0, 80); if (t) q = q.or(`name_en.ilike.%${t}%,name_ar.ilike.%${t}%,sku.ilike.%${t}%`); }
+  if (sp.q) { const t = filterTerm(sp.q); if (t) q = q.or(`name_en.ilike.%${t}%,name_ar.ilike.%${t}%,sku.ilike.%${t}%`); }
   if (sp.status) q = q.eq("status", sp.status as "draft");
   if (sp.img === "photo" || sp.img === "temporary" || sp.img === "none") q = q.eq("image_status", sp.img);
   if (sp.quote === "1") q = q.eq("is_quote_only", true); if (sp.quote === "0") q = q.eq("is_quote_only", false);

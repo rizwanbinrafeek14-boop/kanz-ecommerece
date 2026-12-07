@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { ldJson } from "@/lib/jsonld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Droplets, Factory, Flame, HardHat, ShieldCheck, Layers, Wrench, Languages } from "lucide-react";
@@ -247,7 +248,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const graph = await homeGraph(lang, tree, nm);
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(graph) }} />
       {hero ?? <h1 className="sr-only">{hx.title}</h1>}
       {promo}
       <div className="mx-auto max-w-7xl px-4 xl:grid xl:grid-cols-[10.5rem_minmax(0,1fr)] xl:gap-10">

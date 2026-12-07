@@ -49,3 +49,10 @@ export function productGroupLd(g: { name: string; description?: string | null; u
     })),
   };
 }
+
+/**
+ * JSON for a <script type="application/ld+json"> block. Product names and descriptions can come from manufacturer
+ * catalogues and websites, so "<", ">", "&" and the JavaScript line separators are written as \u escapes: a value containing
+ * "</script>" can then never end the block and run as code. Always use this instead of JSON.stringify for JSON-LD.
+ */
+export const ldJson = (data: unknown) => JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);

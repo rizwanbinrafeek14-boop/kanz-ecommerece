@@ -1,4 +1,5 @@
 import { handleRpc } from "@/lib/agent/mcp";
+import { clientIp, take } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 /**
@@ -9,6 +10,7 @@ const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...CORS } });
 
 export async function POST(req: Request) {
+  if (!take(`mcp:${await clientIp(req.headers)}`, 120, 60_000)) return json({ jsonrpc: "2.0", id: null, error: { code: -32000, message: "Rate limit exceeded; try again in a minute." } }, 429);
   const raw = await req.text();
   if (raw.length > 64_000) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request too large" } }, 413);
   let msg: unknown;

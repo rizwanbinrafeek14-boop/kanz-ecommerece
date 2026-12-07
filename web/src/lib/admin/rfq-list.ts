@@ -4,6 +4,7 @@ import "server-only";
  * owner: "" any · "me" · "none" (unassigned) · a staff id. status: "" any · "open" (submitted / under review) · one status.
  * age: "" · "24" / "48" / "168" = open and received more than that many hours ago. sort: "new" (default) · "old".
  */
+import { filterTerm } from "@/lib/postgrest";
 import { createClient } from "@/lib/supabase/server";
 
 export const RFQ_STATUSES = ["submitted", "under_review", "quoted", "accepted", "rejected", "expired", "converted", "cancelled"] as const;
@@ -20,7 +21,7 @@ export function rfqListQuery(sb: Awaited<ReturnType<typeof createClient>>, f: Rf
   else if (f.owner && /^[0-9a-f-]{36}$/i.test(f.owner)) q = q.eq("assigned_to", f.owner);
   const hours = Number(f.age);
   if ([24, 48, 168].includes(hours)) q = q.in("status", [...OPEN]).lt("created_at", new Date(Date.now() - hours * 3_600_000).toISOString());
-  if (f.q) { const t = f.q.replace(/[%,()*\\]/g, " ").trim().slice(0, 80); if (t) q = q.or(`rfq_number.ilike.%${t}%,contact_name.ilike.%${t}%,company_name.ilike.%${t}%,contact_email.ilike.%${t}%`); }
+  if (f.q) { const t = filterTerm(f.q); if (t) q = q.or(`rfq_number.ilike.%${t}%,contact_name.ilike.%${t}%,company_name.ilike.%${t}%,contact_email.ilike.%${t}%`); }
   return q.order("created_at", { ascending: f.sort === "old" });
 }
 

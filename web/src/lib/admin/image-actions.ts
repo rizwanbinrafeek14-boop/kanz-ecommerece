@@ -3,6 +3,7 @@
  * Product images (stored separately from the product: table product_images, bucket product-images).
  * Uploading, replacing or restoring an image never touches the product, its variants, stock, brand or family data.
  */
+import { filterTerm } from "@/lib/postgrest";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth";
@@ -139,7 +140,7 @@ export interface ProductPick { id: string; name_en: string; sku: string | null; 
 /** Product search for assigning a file by hand (name, SKU or slug). */
 export async function findProductsForImage(q: string): Promise<Result<ProductPick[]>> {
   await requireStaff();
-  const term = q.trim().replace(/[%_,()]/g, " ").slice(0, 80); if (term.length < 2) return ok([]);
+  const term = filterTerm(q); if (term.length < 2) return ok([]);
   const sb = await createClient();
   const { data, error } = await sb.from("products").select("id, name_en, sku, status, image_status, product_images(id, is_primary, option_match)")
     .or(`name_en.ilike.%${term}%,sku.ilike.%${term}%,slug.ilike.%${term}%`).order("name_en").limit(12);

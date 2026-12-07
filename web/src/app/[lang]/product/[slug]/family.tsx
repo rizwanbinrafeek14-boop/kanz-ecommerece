@@ -5,7 +5,7 @@ import { loc, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { FamilyDetail, ProductDetail } from "@/lib/queries/catalog";
 import { pageMetadata, abs } from "@/lib/seo";
-import { breadcrumbLd, productGroupLd } from "@/lib/jsonld";
+import { breadcrumbLd, productGroupLd, ldJson } from "@/lib/jsonld";
 import { getSettings, s, vatRateOf } from "@/lib/settings";
 import { publicUrl } from "@/lib/format";
 import { getContact, whatsappNumber } from "@/lib/queries/contact";
@@ -79,7 +79,7 @@ export async function FamilyPage({ fd, lang }: { fd: FamilyDetail; lang: Locale 
     offerings: fd.offerings.map((o, i) => ({ name: offers[i].name, brand: offers[i].brand.name, url: `${url}?brand=${offers[i].brand.slug}`, sku: o.product.sku, mpn: o.product.manufacturer_ref, standards: prodStandards(o) })) });
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 pb-28 lg:pb-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, breadcrumbLd(crumbs)]).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([ld, breadcrumbLd(crumbs)]) }} />
       <ProductViewTracker productId={offers[0].id} recent={{ slug: f.slug, name_en: f.name_en, name_ar: f.name_ar, image: f.image_path ?? thumbOf(fd.offerings[0].images[0]) }} />
       <nav className="mb-5 flex flex-wrap items-center gap-1 text-sm text-muted-foreground" aria-label="Breadcrumb">
         <Link href={`/${lang}`} className="hover:text-primary">{dict.common.home}</Link><ChevronRight className="size-3.5 rtl:rotate-180" />

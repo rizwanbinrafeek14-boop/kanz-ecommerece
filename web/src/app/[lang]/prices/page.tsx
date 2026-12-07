@@ -4,7 +4,7 @@ import { isLocale } from "@/lib/i18n/config";
 import { getPricedProducts } from "@/lib/queries/catalog";
 import { cardPrice } from "@/lib/types";
 import { mainImage } from "@/lib/images/display";
-import { productLd } from "@/lib/jsonld";
+import { productLd, ldJson } from "@/lib/jsonld";
 import { abs, pageMetadata } from "@/lib/seo";
 import { formatSAR, publicUrl } from "@/lib/format";
 import { getSettings, vatRateOf } from "@/lib/settings";
@@ -53,7 +53,7 @@ export default async function PricesPage({ params }: { params: Promise<{ lang: s
             <td className="p-3 text-end font-semibold tabular-nums">{r.many ? (ar ? "من " : "from ") : ""}{formatSAR(r.price, lang)}</td></tr>)}</tbody>
         </table></div>
       ) : <p className="rounded-xl border p-5 text-muted-foreground">{ar ? "جميع المنتجات حالياً تُسعَّر بعرض سعر." : "All items are currently priced by quotation."}</p>}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
     </div>
   );
 }

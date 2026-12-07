@@ -30,6 +30,8 @@ export function RegisterForm({ lang, dict, next }: { lang: Locale; dict: Diction
   if (state?.ok) return <p className="rounded-lg bg-green-50 p-4 text-sm text-green-800">{dict.account.checkEmail}</p>;
   return (
     <form action={action} className="space-y-4">
+      {/* honeypot: hidden from people, filled by form bots (the server then pretends success and creates nothing) */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 opacity-0" />
       <input type="hidden" name="lang" value={lang} /><input type="hidden" name="next" value={next ?? ""} />
       <Field id="full_name" label={dict.account.fullName} required autoComplete="name" />
       <Field id="company_name" label={dict.account.company} autoComplete="organization" />

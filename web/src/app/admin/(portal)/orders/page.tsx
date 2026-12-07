@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { filterTerm } from "@/lib/postgrest";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/admin/ui";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -14,7 +15,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams; const page = Math.max(1, Number(sp.page) || 1); const sb = await createClient();
   let q = sb.from("orders").select("id, order_number, customer_name, company_name, status, payment_status, grand_total, delivery_method, created_at", { count: "exact" });
   if (sp.status) q = q.eq("status", sp.status as "pending"); if (sp.pay) q = q.eq("payment_status", sp.pay as "paid");
-  if (sp.q) { const t = sp.q.replace(/[%,()*\\]/g, " ").trim().slice(0, 80); if (t) q = q.or(`order_number.ilike.%${t}%,customer_name.ilike.%${t}%,company_name.ilike.%${t}%,customer_email.ilike.%${t}%`); }
+  if (sp.q) { const t = filterTerm(sp.q); if (t) q = q.or(`order_number.ilike.%${t}%,customer_name.ilike.%${t}%,company_name.ilike.%${t}%,customer_email.ilike.%${t}%`); }
   const { data, count } = await q.order("created_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
   return (<>

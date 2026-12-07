@@ -1,4 +1,5 @@
 "use server";
+import { LOGIN_BLOCKED, clientIp, loginGuard, take } from "@/lib/rate-limit";
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -16,9 +17,12 @@ export async function signInAction(_: unknown, fd: FormData): Promise<ActionResu
   const lang = langOf(String(fd.get("lang")));
   const parsed = credSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
   if (!parsed.success) return fail("Please enter a valid email and a password of at least 8 characters.");
+  const guard = await loginGuard("customer", parsed.data.email);
+  if (guard.blocked) return fail(LOGIN_BLOCKED);
   const sb = await createClient();
   const { error } = await sb.auth.signInWithPassword(parsed.data);
-  if (error) return fail("Incorrect email or password.");
+  if (error) { guard.failed(); return fail("Incorrect email or password."); }
+  guard.succeeded();
   redirect(safeNext(lang, fd.get("next")) ?? `/${lang}/account`);
 }
 
@@ -37,6 +41,8 @@ export async function signUpAction(_: unknown, fd: FormData): Promise<ActionResu
   const parsed = signUpSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return fail("Please complete all required fields (password: 8+ characters).");
   const { email, password, full_name, phone, company_name } = parsed.data;
+  if (fd.get("website")) return { ok: true, data: { confirm: true } };   // honeypot: bots fill the hidden field; pretend success
+  if (!take(`signup:${await clientIp()}`, 5, 60 * 60_000)) return fail("Too many sign-ups from this connection. Please try again later.");
   const sb = await createClient();
   const { data, error } = await sb.auth.signUp({
     email, password,
@@ -86,6 +92,8 @@ const rfqSchema = z.object({
 export async function submitRfqAction(input: z.input<typeof rfqSchema>): Promise<ActionResult<{ number: string; token: string }>> {
   const parsed = rfqSchema.safeParse(input);
   if (!parsed.success) return fail("Please complete your contact details and add at least one valid item.");
+  // per connection on top of the database's per-email limit (emails are easy to vary)
+  if (!take(`rfq:${await clientIp()}`, 10, 60 * 60_000)) return fail("Too many requests from this connection. Please try again in an hour, or contact us by phone or WhatsApp.");
   const sb = await createClient();
   const { data, error } = await sb.rpc("submit_rfq", { p_contact: parsed.data.contact, p_items: parsed.data.items });
   if (error) return fail(error.message);
